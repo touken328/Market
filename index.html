@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>남사장터 메이커</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="app-header2">
+            <div class="app-logo">
+                <span>🛒 중고마루 남사장터 : 중고거래 앱</span>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="btn-download" class="btn-primary">이미지로 저장 (PNG)</button>
+                <button type="button" id="btn-load-example" class="btn-outline">초기화</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section class="panel-stack">
+            <div class="card">
+                <div class="card-header">
+                    <span>✒️ 내용 입력</span>
+                    <button type="button" id="btn-clear-content" class="btn-clear">내용 지우기</button>
+                </div>
+                <div class="card-body">
+                    <textarea id="input-content" placeholder="제목&#10;본문 내용&#10;&#10;ㄴ 작성자: 작성자 덧글 내용&#10;ㄴ 닉네임: 일반 덧글 내용&#10;ㄴㄴ 작성자: 대댓글 내용"></textarea>
+                    <div class="guide-box">
+                        <strong>입력 규칙 안내</strong>
+                        <ul>
+                            <li>첫째 줄(빈 줄 제외) = <strong>제목</strong></li>
+                            <li><strong>ㄴ</strong> 또는 <strong>ㄴㄴ</strong>이 나오기 전까지 = <strong>본문</strong> (빈 줄 유지)</li>
+                            <li><strong>ㄴ</strong>으로 시작 = 덧글 / <strong>ㄴㄴ</strong>으로 시작 = 대댓글(↳)</li>
+                            <li><strong>작성자:</strong> = 작성자 강조 배지(작성자, 글쓴이, 판매자 공통)</li>
+                            <li><strong>닉네임:</strong> = 덧글 작성자</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 📷 사진 첨부 카드 (신규) -->
+            <div class="card">
+                <div class="card-header">
+                    <span>📷 사진 첨부</span>
+                    <button type="button" id="btn-clear-images" class="btn-clear">사진 지우기</button>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <label>이미지 위치</label>
+                        <div class="img-pos-grid">
+                            <button type="button" class="img-pos-btn active" data-pos="above" aria-pressed="true">
+                                <span>본문 위</span>
+                            </button>
+                            <button type="button" class="img-pos-btn" data-pos="below" aria-pressed="false">
+                                <span>본문 아래</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="input-images">이미지 파일 선택</label>
+                        <input type="file" id="input-images" accept="image/*" multiple>
+                    </div>
+
+                    <div id="image-thumb-list" class="image-thumb-list"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div>
+                        <label>테마 선택</label>
+                        <div class="theme-grid">
+                            <button type="button" class="theme-btn active" data-theme="theme-light" aria-pressed="true">
+                                <span class="theme-dot" style="background:#ffffff;"></span>
+                                <span>화이트</span>
+                            </button>
+                            <button type="button" class="theme-btn" data-theme="theme-everytime" aria-pressed="false">
+                                <span class="theme-dot" style="background:#cfd549;"></span>
+                                <span>파스텔</span>
+                            </button>
+                            <button type="button" class="theme-btn" data-theme="theme-dark" aria-pressed="false">
+                                <span class="theme-dot" style="background:#1e1e20;"></span>
+                                <span>다크</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label>게시글 창 폭</label>
+                        <div class="width-grid">
+                            <button type="button" class="width-btn active" data-width="450" aria-pressed="true">
+                                <span>좁게</span>
+                            </button>
+                            <button type="button" class="width-btn" data-width="500" aria-pressed="false">
+                                <span>보통</span>
+                            </button>
+                            <button type="button" class="width-btn" data-width="550" aria-pressed="false">
+                                <span>넓게</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div>
+                            <label for="opt-app-name">앱 이름</label>
+                            <input type="text" id="opt-app-name" value="중고마루 남사장터">
+                        </div>
+                        <div>
+                            <label for="opt-menu">메뉴명</label>
+                            <input type="text" id="opt-menu" list="menu-options" value="물물교환">
+                            <datalist id="menu-options">
+                                <option value="물물교환"></option>
+                                <option value="팔아요"></option>
+                                <option value="구해요"></option>
+                                <option value="나눠요"></option>
+                                <option value="경매"></option>
+                                <option value="광장"></option>
+                                <option value="공지"></option>
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div>
+                            <label for="opt-author">작성자 닉네임</label>
+                            <input type="text" id="opt-author" value="귀요미">
+                        </div>
+                        <div>
+                            <label for="opt-time">매너온도</label>
+                            <input type="text" id="opt-time" value="35도">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div>
+                            <label for="opt-views">조회수</label>
+                            <input type="number" id="opt-views" min="0" inputmode="numeric" value="240">
+                        </div>
+                        <div>
+                            <label for="opt-likes">찜하기</label>
+                            <input type="number" id="opt-likes" min="0" inputmode="numeric" value="16">
+                        </div>
+                    </div>
+
+                    <div class="meta-action-row">
+                        <button type="button" id="btn-randomize-meta" class="btn-random">🎲 매너온도·수치 랜덤 생성</button>
+                        <span id="like-ratio-display" class="ratio-badge is-valid">찜 비율: 6.8%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-box2">
+                <ul>
+                    <li>우측 미리보기 상단 메뉴 탭을 클릭해도 메뉴명이 연동됩니다.</li>
+                    <li>하단 네비게이션<strong>(홈·찜·채팅·마이)</strong>는 UI 요소입니다.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="preview-column">
+            <div class="preview-stage">
+                <article id="capture-area" class="board-card theme-light">
+                    <!-- 앱 이름 & 상단 메뉴 -->
+                    <div class="market-app-bar">
+                        <div class="market-app-title">
+                            <span>🛒</span>
+                            <span id="preview-app-name">중고마루 남사장터</span>
+                        </div>
+                        <nav class="market-nav" aria-label="장터 메뉴">
+                            <button type="button" class="market-tab active" data-menu="물물교환">물물교환</button>
+                            <button type="button" class="market-tab" data-menu="팔아요">팔아요</button>
+                            <button type="button" class="market-tab" data-menu="구해요">구해요</button>
+                            <button type="button" class="market-tab" data-menu="나눠요">나눠요</button>
+                            <button type="button" class="market-tab" data-menu="경매">경매</button>
+                            <button type="button" class="market-tab" data-menu="광장">광장</button>
+                            <button type="button" class="market-tab" data-menu="공지">공지</button>
+                        </nav>
+                    </div>
+
+                    <!-- 게시글 헤더 -->
+                    <div class="board-header">
+                        <div class="board-meta-top">
+                            <span id="preview-menu" class="board-tag">물물교환</span>
+                            <div class="board-stats">
+                                <span>조회 <strong id="preview-views">240</strong></span>
+                            </div>
+                        </div>
+                        <h1 id="preview-title" class="board-title">제목을 입력하세요</h1>
+                        <div class="board-author-row">
+                            <span id="preview-author" class="board-author-name">익명</span>
+                            <span>·</span>
+                            <span id="preview-time">양심판매자</span>
+                        </div>
+                    </div>
+
+                    <!-- 본문 위 이미지 영역 (신규) -->
+                    <div id="preview-images-above" class="board-images is-empty"></div>
+
+                    <!-- 본문 -->
+                    <div id="preview-body" class="board-body">본문 내용을 입력하세요.</div>
+
+                    <!-- 본문 아래 이미지 영역 (신규) -->
+                    <div id="preview-images-below" class="board-images is-empty"></div>
+
+                    <!-- 반응 바 -->
+                    <div class="board-reaction-bar">
+                        <div class="reaction-left">
+                            <span class="emoji">❤️ 찜 <span id="preview-likes-btn">3</span></span>
+                            <span class="emoji">💬 댓글 <span id="preview-comment-count">0</span></span>
+                        </div>
+                        <button type="button" class="btn-report-bar js-report-btn">🚨 신고하기</button>
+                    </div>
+
+                    <!-- 덧글 및 대댓글 리스트 -->
+                    <div id="preview-comments" class="comments-list"></div>
+
+                    <!-- 하단 앱 네비게이션 -->
+                    <nav class="app-bottom-nav" aria-label="앱 하단 네비게이션">
+                        <div class="app-nav-item active">
+                            <span class="app-nav-icon">🏠</span>
+                            <span class="app-nav-label">홈</span>
+                        </div>
+                        <div class="app-nav-item">
+                            <span class="app-nav-icon">❤️</span>
+                            <span class="app-nav-label">찜</span>
+                        </div>
+                        <div class="app-nav-item">
+                            <span class="app-nav-icon">💬</span>
+                            <span class="app-nav-label">채팅</span>
+                        </div>
+                        <div class="app-nav-item">
+                            <span class="app-nav-icon">👤</span>
+                            <span class="app-nav-label">마이</span>
+                        </div>
+                    </nav>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite">알림</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const DEFAULT_EXAMPLE = `귤 먹고 싶은 칼 있어?
+주인한테 받은 귤 많이 남았는데 벌써 무르기 시작해서 빨리 먹어야 돼;; 교환할 칼 급구!
+
+ㄴ 간죽간살: 나도 밭에서 캐온 감자 싹 나기 직전이야. 5:5 교환 어때?
+ㄴㄴ 작성자: 좋아! 대신 삶아서 줘!
+ㄴ 유부녀바라기: 사탕 봉지 뜯긴 했는데 하나밖에 안 먹었거든. 교환할래?
+ㄴㄴ 작성자: 사탕 별로 안 좋아하는데.. 일단 3개만 줘봐
+ㄴㄴ 한평생일진: ...닉네임 바꾸라고 형이 분명 말했을 텐데요 ^^
+ㄴ 학..하악..하아악: 교환할 물건이 없구만. 놀라움과의 교환은 어떠한가?
+ㄴㄴ 작성자: 거절할게~`;
+
+            const inputContent = document.getElementById('input-content');
+            const optAppName = document.getElementById('opt-app-name');
+            const optMenu = document.getElementById('opt-menu');
+            const optAuthor = document.getElementById('opt-author');
+            const optTime = document.getElementById('opt-time');
+            const optViews = document.getElementById('opt-views');
+            const optLikes = document.getElementById('opt-likes');
+            const likeRatioDisplay = document.getElementById('like-ratio-display');
+
+            const btnRandomizeMeta = document.getElementById('btn-randomize-meta');
+            const btnLoadExample = document.getElementById('btn-load-example');
+            const btnClearContent = document.getElementById('btn-clear-content');
+            const btnDownload = document.getElementById('btn-download');
+
+            const themeBtns = document.querySelectorAll('.theme-btn');
+            const widthBtns = document.querySelectorAll('.width-btn');
+            const marketTabs = document.querySelectorAll('.market-tab');
+
+            const captureArea = document.getElementById('capture-area');
+            const toastEl = document.getElementById('toast');
+
+            const previewAppName = document.getElementById('preview-app-name');
+            const previewMenu = document.getElementById('preview-menu');
+            const previewTitle = document.getElementById('preview-title');
+            const previewAuthor = document.getElementById('preview-author');
+            const previewTime = document.getElementById('preview-time');
+            const previewViews = document.getElementById('preview-views');
+            const previewLikesBtn = document.getElementById('preview-likes-btn');
+            const previewBody = document.getElementById('preview-body');
+            const previewComments = document.getElementById('preview-comments');
+            const previewCommentCount = document.getElementById('preview-comment-count');
+
+            // 📷 사진 첨부 관련 요소 (신규)
+            const inputImages = document.getElementById('input-images');
+            const btnClearImages = document.getElementById('btn-clear-images');
+            const imageThumbList = document.getElementById('image-thumb-list');
+            const imgPosBtns = document.querySelectorAll('.img-pos-btn');
+            const previewImagesAbove = document.getElementById('preview-images-above');
+            const previewImagesBelow = document.getElementById('preview-images-below');
+
+            // 첨부 이미지 상태
+            // { id: number, dataUrl: string, name: string }
+            let attachedImages = [];
+            let imagePosition = 'above'; // 'above' | 'below'
+            let nextImageId = 1;
+
+            let toastTimer = null;
+
+            function showToast(message) {
+                toastEl.textContent = message;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('show');
+                }, 2200);
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function readNonNegInt(inputEl) {
+                const n = parseInt(inputEl.value, 10);
+                if (!Number.isFinite(n) || n < 0) return 0;
+                return n;
+            }
+
+            function updateRatioBadge() {
+                const views = readNonNegInt(optViews);
+                const likes = readNonNegInt(optLikes);
+
+                if (views <= 0) {
+                    likeRatioDisplay.textContent = '찜 비율: 0.0%';
+                    likeRatioDisplay.className = 'ratio-badge';
+                    return;
+                }
+
+                const ratio = (likes / views) * 100;
+                likeRatioDisplay.textContent = `찜 비율: ${ratio.toFixed(1)}%`;
+
+                if (ratio >= 10 && ratio <= 40) {
+                    likeRatioDisplay.className = 'ratio-badge is-valid';
+                } else {
+                    likeRatioDisplay.className = 'ratio-badge is-out';
+                }
+            }
+
+            function randomizeMeta() {
+                const mode = Math.random();
+                if (mode < 0.25) {
+                    const value = Math.floor(Math.random() * 98) + 1;
+                    const code = Math.floor(Math.random() * 5) + 1;
+                    optTime.value = `-${value}도 (신고 누적 ${code}회)`;
+                } else if (mode < 0.75) {
+                    const value = Math.floor(Math.random() * 48) + 1;
+                    optTime.value = `${value}도`;
+                } else {
+                    const value = Math.floor(Math.random() * 28) + 70;
+                    optTime.value = `${value}도 (양심 판매자)`;
+                }
+
+                const views = Math.floor(Math.random() * 499) + 10;
+                const minLikes = Math.ceil(views * 0.01);
+                const maxLikes = Math.floor(views * 0.50);
+                const likes = Math.floor(Math.random() * (maxLikes - minLikes)) + 1;
+
+                optViews.value = views;
+                optLikes.value = likes;
+
+                renderPreview();
+                showToast('매너온도·조회수·찜한 횟수가 랜덤 생성되었습니다.');
+            }
+
+            const REPLY_RE = /^(?:[\u3134\u1102]\s*[\u3134\u1102]|\u2514\s*\u2514)\s*(.*)$/;
+            const COMMENT_RE = /^(?:[\u3134\u1102]|\u2514)\s*(.*)$/;
+
+            function wrapEmojis(escapedText) {
+                return escapedText.replace(
+                    /([\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{1F1E6}-\u{1F1FF}]+)/gu,
+                    '<span class="emoji">$1</span>'
+                );
+            }
+
+            function parseMarketText(rawText) {
+                const lines = rawText.split(/\r?\n/);
+                let title = '';
+                const bodyLines = [];
+                const comments = [];
+                let foundTitle = false;
+                let inComments = false;
+
+                for (let i = 0; i < lines.length; i++) {
+                    const originalLine = lines[i];
+                    const trimmed = originalLine.trim();
+
+                    let isReply = false;
+                    let content = null;
+
+                    const replyMatch = trimmed.match(REPLY_RE);
+                    if (replyMatch) {
+                        isReply = true;
+                        content = replyMatch[1].trim();
+                    } else {
+                        const commentMatch = trimmed.match(COMMENT_RE);
+                        if (commentMatch) {
+                            isReply = false;
+                            content = commentMatch[1].trim();
+                        }
+                    }
+
+                    if (content !== null) {
+                        inComments = true;
+
+                        let isAuthor = false;
+                        let customNick = null;
+
+                        const authorMatch = content.match(/^(작성자|글쓴이|판매자)\s*[:：]\s*(.*)$/);
+                        if (authorMatch) {
+                            isAuthor = true;
+                            content = authorMatch[2];
+                        } else {
+                            const nickMatch = content.match(/^([^:：\n]{1,20})\s*[:：]\s*(.*)$/);
+                            if (nickMatch) {
+                                customNick = nickMatch[1].trim();
+                                content = nickMatch[2];
+                            }
+                        }
+
+                        comments.push({ isReply, isAuthor, customNick, content });
+                        continue;
+                    }
+
+                    if (!inComments) {
+                        if (!foundTitle) {
+                            if (trimmed !== '') {
+                                title = trimmed;
+                                foundTitle = true;
+                            }
+                        } else {
+                            bodyLines.push(originalLine);
+                        }
+                    } else if (trimmed !== '' && comments.length > 0) {
+                        const prev = comments[comments.length - 1];
+                        prev.content = prev.content ? (prev.content + '\n' + originalLine) : originalLine;
+                    }
+                }
+
+                while (bodyLines.length > 0 && bodyLines[0].trim() === '') bodyLines.shift();
+                while (bodyLines.length > 0 && bodyLines[bodyLines.length - 1].trim() === '') bodyLines.pop();
+
+                return { title, body: bodyLines.join('\n'), comments };
+            }
+
+            function syncMenuTabs(activeMenu) {
+                marketTabs.forEach((tab) => {
+                    if (tab.dataset.menu === activeMenu) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.remove('active');
+                    }
+                });
+            }
+
+            // 📷 첨부 이미지 렌더링 (미리보기 + 썸네일 목록)
+            function renderImages() {
+                // 1) 미리보기 이미지 영역
+                const aboveHtml = [];
+                const belowHtml = [];
+
+                attachedImages.forEach((img) => {
+                    const imgHtml = `<img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" class="board-image">`;
+                    if (imagePosition === 'above') {
+                        aboveHtml.push(imgHtml);
+                    } else {
+                        belowHtml.push(imgHtml);
+                    }
+                });
+
+                previewImagesAbove.innerHTML = aboveHtml.join('');
+                previewImagesBelow.innerHTML = belowHtml.join('');
+
+                previewImagesAbove.classList.toggle('is-empty', aboveHtml.length === 0);
+                previewImagesBelow.classList.toggle('is-empty', belowHtml.length === 0);
+
+                // 2) 좌측 썸네일 목록
+                if (attachedImages.length === 0) {
+                    imageThumbList.innerHTML = '<div class="image-thumb-empty">첨부된 이미지가 없습니다.</div>';
+                    return;
+                }
+
+                imageThumbList.innerHTML = attachedImages.map((img) => `
+                    <div class="image-thumb-item" data-id="${img.id}">
+                        <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}">
+                        <button type="button" class="image-thumb-remove" data-remove-id="${img.id}" aria-label="이미지 삭제">✕</button>
+                    </div>
+                `).join('');
+            }
+
+            // 📷 파일 선택 처리
+            function handleImageFiles(fileList) {
+                const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+                if (files.length === 0) {
+                    showToast('이미지 파일만 첨부할 수 있습니다.');
+                    return;
+                }
+
+                let pending = files.length;
+                let addedCount = 0;
+
+                files.forEach((file) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        attachedImages.push({
+                            id: nextImageId++,
+                            dataUrl: e.target.result,
+                            name: file.name
+                        });
+                        addedCount++;
+                        pending--;
+                        if (pending === 0) {
+                            renderImages();
+                            showToast(`${addedCount}장의 이미지를 첨부했습니다.`);
+                        }
+                    };
+                    reader.onerror = () => {
+                        pending--;
+                        if (pending === 0) {
+                            renderImages();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function renderPreview() {
+                const { title, body, comments } = parseMarketText(inputContent.value);
+
+                const appName = optAppName.value.trim() || '중고마루 남사장터';
+                const menuName = optMenu.value.trim() || '물물교환';
+                const authorNick = optAuthor.value.trim() || '귀요미';
+                const timeText = optTime.value.trim() || '방금 전';
+                const viewsVal = String(readNonNegInt(optViews));
+
+                previewAppName.textContent = appName;
+                previewMenu.textContent = menuName;
+                syncMenuTabs(menuName);
+
+                previewAuthor.textContent = authorNick;
+                previewTime.textContent = timeText;
+                previewViews.textContent = viewsVal;
+                previewLikesBtn.textContent = String(readNonNegInt(optLikes));
+                previewTitle.innerHTML = escapeHtml(title || '제목을 입력하세요');
+                previewBody.innerHTML = body
+                    ? wrapEmojis(escapeHtml(body))
+                    : '<span style="color: var(--text-muted);">본문 내용을 입력하세요.</span>';
+                previewCommentCount.textContent = comments.length;
+
+                updateRatioBadge();
+                renderImages();
+
+                if (comments.length === 0) {
+                    previewComments.innerHTML = '<div class="empty-comments">아직 작성된 댓글이 없습니다.</div>';
+                    return;
+                }
+
+                const htmlParts = comments.map((c) => {
+                    const rowClasses = ['comment-row'];
+                    if (c.isAuthor) rowClasses.push('is-author');
+                    if (c.isReply) rowClasses.push('is-reply');
+
+                    const arrowHtml = c.isReply ? '<span class="reply-arrow">↳</span>' : '';
+
+                    let nickHtml = '';
+                    if (c.isAuthor) {
+                        nickHtml = `
+                            ${arrowHtml}
+                            <span class="comment-nick">${escapeHtml(authorNick)}</span>
+                            <span class="author-badge">작성자</span>
+                        `;
+                    } else if (c.customNick) {
+                        nickHtml = `
+                            ${arrowHtml}
+                            <span class="comment-nick">${escapeHtml(c.customNick)}</span>
+                        `;
+                    } else {
+                        nickHtml = `
+                            ${arrowHtml}
+                            <span class="comment-nick">익명</span>
+                        `;
+                    }
+
+                    return `
+                        <div class="${rowClasses.join(' ')}">
+                            <div class="comment-nick-line">${nickHtml}</div>
+                            <div class="comment-text">${wrapEmojis(escapeHtml(c.content))}</div>
+                        </div>
+                    `;
+                });
+
+                previewComments.innerHTML = htmlParts.join('');
+            }
+
+            marketTabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    optMenu.value = tab.dataset.menu;
+                    renderPreview();
+                });
+            });
+
+            const reportBtns = document.querySelectorAll('.js-report-btn');
+            reportBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    showToast('신고 기능은 UI 미리보기 전용입니다.');
+                });
+            });
+
+            // 📷 이미지 파일 선택 이벤트
+            inputImages.addEventListener('change', (e) => {
+                handleImageFiles(e.target.files);
+                // 같은 파일을 다시 선택해도 이벤트가 발생하도록 초기화
+                inputImages.value = '';
+            });
+
+            // 📷 이미지 위치 선택 버튼
+            imgPosBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    imagePosition = btn.dataset.pos;
+                    imgPosBtns.forEach((b) => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-pressed', 'false');
+                    });
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
+                    renderImages();
+                    showToast(imagePosition === 'above' ? '이미지를 본문 위에 배치합니다.' : '이미지를 본문 아래에 배치합니다.');
+                });
+            });
+
+            // 📷 썸네일 개별 삭제 (이벤트 위임)
+            imageThumbList.addEventListener('click', (e) => {
+                const removeBtn = e.target.closest('[data-remove-id]');
+                if (!removeBtn) return;
+                const id = parseInt(removeBtn.dataset.removeId, 10);
+                attachedImages = attachedImages.filter((img) => img.id !== id);
+                renderImages();
+                showToast('이미지를 삭제했습니다.');
+            });
+
+            // 📷 이미지 모두 지우기
+            btnClearImages.addEventListener('click', () => {
+                if (attachedImages.length === 0) {
+                    showToast('첨부된 이미지가 없습니다.');
+                    return;
+                }
+                attachedImages = [];
+                renderImages();
+                showToast('모든 이미지를 삭제했습니다.');
+            });
+
+            themeBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const targetTheme = btn.dataset.theme;
+                    captureArea.classList.remove('theme-light', 'theme-everytime', 'theme-dark');
+                    captureArea.classList.add(targetTheme);
+
+                    themeBtns.forEach((b) => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-pressed', 'false');
+                    });
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
+                });
+            });
+
+            widthBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const w = parseInt(btn.dataset.width, 10) || 450;
+                    captureArea.style.setProperty('--board-width', `${w}px`);
+
+                    widthBtns.forEach((b) => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-pressed', 'false');
+                    });
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
+                });
+            });
+
+            btnDownload.addEventListener('click', async () => {
+                try {
+                    if (typeof html2canvas === 'undefined') {
+                        showToast('이미지 변환 라이브러리를 불러오지 못했습니다.');
+                        return;
+                    }
+
+                    if (document.fonts && document.fonts.ready) {
+                        try { await document.fonts.ready; } catch (_) {}
+                    }
+
+                    showToast('고해상도 PNG 이미지를 생성 중입니다...');
+                    captureArea.classList.add('is-capturing');
+
+                    const style = getComputedStyle(captureArea);
+                    const bgColor = style.backgroundColor || '#ffffff';
+
+                    const canvas = await html2canvas(captureArea, {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: bgColor,
+                        logging: false,
+                        foreignObjectRendering: false,
+                        imageTimeout: 0,
+                        onclone: (clonedDoc) => {
+                            const cloned = clonedDoc.getElementById('capture-area');
+                            if (cloned) {
+                                cloned.classList.add('is-capturing');
+                                cloned.querySelectorAll('.emoji').forEach((el) => {
+                                    el.style.display = 'inline-block';
+                                    el.style.fontSize = '1em';
+                                    el.style.lineHeight = '1';
+                                    el.style.verticalAlign = 'baseline';
+                                });
+                            }
+                        }
+                    });
+
+                    captureArea.classList.remove('is-capturing');
+
+                    const rawTitle = (previewTitle.textContent || '').trim();
+                    const safeName = (rawTitle && rawTitle !== '제목을 입력하세요')
+                        ? rawTitle.slice(0, 15).replace(/[^가-힣a-zA-Z0-9]/g, '_')
+                        : '중고마루';
+
+                    const link = document.createElement('a');
+                    link.download = `${safeName || '중고마루'}_캡처.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+
+                    showToast('PNG 이미지가 저장되었습니다!');
+                } catch (error) {
+                    captureArea.classList.remove('is-capturing');
+                    console.error(error);
+                    showToast('이미지 저장 중 오류가 발생했습니다.');
+                }
+            });
+
+            btnRandomizeMeta.addEventListener('click', randomizeMeta);
+
+            btnLoadExample.addEventListener('click', () => {
+                inputContent.value = DEFAULT_EXAMPLE;
+                optAppName.value = '중고마루 남사장터';
+                optMenu.value = '물물교환';
+                optAuthor.value = '귀요미';
+                captureArea.style.setProperty('--board-width', '450px');
+                randomizeMeta();
+                renderPreview();
+				attachedImages = [];
+				renderImages();
+                showToast('초기 예시 데이터로 복구되었습니다.');
+            });
+
+            btnClearContent.addEventListener('click', () => {
+                inputContent.value = '';
+                renderPreview();
+                inputContent.focus();
+                showToast('입력 내용을 지웠습니다.');
+            });
+
+            let rafPending = false;
+            function scheduleRender() {
+                if (rafPending) return;
+                rafPending = true;
+                requestAnimationFrame(() => {
+                    rafPending = false;
+                    renderPreview();
+                });
+            }
+
+            [inputContent, optAppName, optMenu, optAuthor, optTime, optViews, optLikes].forEach((el) => {
+                el.addEventListener('input', scheduleRender);
+            });
+
+            inputContent.value = DEFAULT_EXAMPLE;
+            randomizeMeta();
+        });
+    </script>
+</body>
+</html>
